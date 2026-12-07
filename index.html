@@ -1437,24 +1437,26 @@ async function loadAll(){
 
     console.log("بدأ تحميل البيانات...");
 
+    // تحميل البيانات الأساسية أولاً
     await Promise.all([
       loadBuildings(),
-      loadRooms(),
-      loadBeds(),
       loadEmployees(),
       loadViolations(),
       loadMaintenance(),
       loadInspections()
     ]);
 
+    // تحميل الغرف والأسرة بعد اكتمال الموظفين
+    await loadRooms();
+
     console.log("تم تحميل جميع البيانات:");
     console.log("المباني:", buildings.length);
     console.log("الغرف:", rooms.length);
     console.log("الأسرة:", beds.length);
     console.log("الموظفون:", employees.length);
-    console.log("المخالفات:", violations.length);
-    console.log("الصيانة:", maintenance.length);
-    console.log("التفتيش:", inspections.length);
+
+    // عرض الغرف بعد اكتمال جميع البيانات
+    renderRooms();
 
     updateDashboard();
 
