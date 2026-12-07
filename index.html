@@ -1719,21 +1719,43 @@ async function loadRooms(){
   renderRooms();
 }
 
+
 async function loadBeds(){
 
-  const {data,error} =
-    await supabaseClient
-      .from("beds")
-      .select("*")
-      .order("bed_number");
+  let allBeds = [];
+  let from = 0;
+  const batchSize = 1000;
 
-  if(error){
-    showToast(error.message);
-    return;
+  while(true){
+
+    const {data,error} =
+      await supabaseClient
+        .from("beds")
+        .select("*")
+        .order("bed_number")
+        .order("id")
+        .range(from, from + batchSize - 1);
+
+    if(error){
+      console.error("خطأ تحميل الأسرة:", error);
+      showToast("خطأ تحميل الأسرة: " + error.message);
+      return;
+    }
+
+    if(!data || data.length === 0) break;
+
+    allBeds = allBeds.concat(data);
+
+    if(data.length < batchSize) break;
+
+    from += batchSize;
   }
 
-  beds=data||[];
+  beds = allBeds;
+
+  console.log("إجمالي الأسرة المحملة:", beds.length);
 }
+
 
 
 function renderRooms(){
