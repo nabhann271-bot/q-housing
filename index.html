@@ -3496,6 +3496,7 @@ function openEmployeeModal(){
 }
 
 
+
 async function loadEmployeeBeds(){
 
   const roomId =
@@ -3509,15 +3510,24 @@ async function loadEmployeeBeds(){
 
   if(!roomId) return;
 
-  beds
-    .filter(b=>b.room_id===roomId && b.status==="free")
-    .forEach(b=>{
-      select.innerHTML +=
-        `<option value="${b.id}">
-          سرير ${esc(b.bed_number)}
-        </option>`;
-    });
+  const freeBeds =
+    beds.filter(b =>
+      b.room_id === roomId &&
+      b.status === "free"
+    );
+
+  freeBeds.forEach(b=>{
+    select.innerHTML +=
+      `<option value="${b.id}">
+        سرير ${esc(b.bed_number)}
+      </option>`;
+  });
+
+  if(freeBeds.length > 0){
+    select.value = freeBeds[0].id;
+  }
 }
+
 
 
 async function editEmployee(id){
