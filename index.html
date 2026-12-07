@@ -1744,48 +1744,77 @@ function renderRooms(){
 
   const rows =
     rooms.filter(r =>
-      (r.room_number || "").toLowerCase().includes(search) ||
-      (r.floor || "").toLowerCase().includes(search)
+      String(r.room_number || "").toLowerCase().includes(search) ||
+      String(r.floor || "").toLowerCase().includes(search)
     );
 
-  const tbody=document.getElementById("roomsTable");
+  const tbody =
+    document.getElementById("roomsTable");
 
-  tbody.innerHTML="";
+  if(!tbody) return;
+
+  let html = "";
 
   rows.forEach(r=>{
 
     const building =
-      buildings.find(b=>b.id===r.building_id);
+      buildings.find(
+        b => String(b.id) === String(r.building_id)
+      );
 
+    // الأسرة التابعة لهذه الغرفة فقط
     const roomBeds =
-      beds.filter(b=>b.room_id===r.id);
+      beds.filter(
+        b => String(b.room_id) === String(r.id)
+      );
+
+    // الموظفون المرتبطون بأسرة هذه الغرفة
+    const roomBedIds =
+      new Set(roomBeds.map(b => String(b.id)));
+
+    const linkedEmployees =
+      employees.filter(e =>
+        e.bed_id &&
+        roomBedIds.has(String(e.bed_id))
+      );
+
+    // السرير مشغول إذا كان مرتبطاً بموظف فعلياً
+    const occupiedBedIds =
+      new Set(
+        linkedEmployees.map(e => String(e.bed_id))
+      );
 
     const occupied =
-      roomBeds.filter(b=>b.status==="occupied").length;
+      occupiedBedIds.size;
 
     const free =
-      roomBeds.filter(b=>b.status==="free").length;
+      roomBeds.filter(b =>
+        !occupiedBedIds.has(String(b.id))
+      ).length;
 
-    tbody.innerHTML += `
+    html += `
       <tr>
         <td>${esc(building?.name || "-")}</td>
         <td>${esc(r.floor || "-")}</td>
-        <td><strong>${esc(r.room_number)}</strong></td>
+        <td><strong>${esc(r.room_number || "-")}</strong></td>
         <td>${roomBeds.length}</td>
         <td>${occupied}</td>
         <td>${free}</td>
-       <td>
-  ${isManager() ? `
-  <button class="btn"
-    onclick="editRoom('${r.id}')">✏️ تعديل</button>
+        <td>
+          ${isManager() ? `
+            <button class="btn"
+              onclick="editRoom('${r.id}')">✏️ تعديل</button>
 
-  <button class="btn btn-danger"
-    onclick="deleteRoom('${r.id}')">حذف</button>
-  `:"عرض فقط"}
-</td>
+            <button class="btn btn-danger"
+              onclick="deleteRoom('${r.id}')">حذف</button>
+          ` : "عرض فقط"}
+        </td>
       </tr>
     `;
+
   });
+
+  tbody.innerHTML = html;
 }
 
 
